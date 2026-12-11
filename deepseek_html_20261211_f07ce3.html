@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nitro Client</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0f0f0f;
+            --primary: #ff1a1a;
+            --primary-glow: rgba(255, 26, 26, 0.4);
+            --gold: #ffd700;
+            --text: #ffffff;
+            --text-gray: #a0a0a0;
+            --border: #222;
+            --discord: #5865F2;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* ستايل خاص للغة الإنجليزية */
+        body.lang-en {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: ltr;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+            line-height: 1.7;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(255, 26, 26, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 26, 26, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* شريط التنقل */
+        nav {
+            position: fixed;
+            top: 0; width: 100%; padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(5, 5, 5, 0.95);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 26, 26, 0.15);
+            z-index: 9999;
+        }
+        .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: 1px; }
+        .logo span { color: var(--primary); text-shadow: 0 0 10px var(--primary-glow); }
+        
+        .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-links { display: flex; gap: 1.5rem; }
+        .nav-links a { color: var(--text-gray); text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: 0.2s; }
+        .nav-links a:hover { color: #fff; text-shadow: 0 0 10px var(--primary-glow); }
+        
+        /* زر تبديل اللغة */
+        .btn-lang {
+            background: var(--surface); color: #fff; border: 1px solid var(--border);
+            padding: 0.4rem 0.8rem; border-radius: 6px; font-weight: 800; font-size: 0.85rem;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 5px;
+        }
+        .btn-lang:hover { border-color: var(--primary); color: var(--primary); }
+
+        .btn-discord {
+            background: transparent; color: #fff; padding: 0.5rem 1rem;
+            border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+            border: 2px solid var(--primary); box-shadow: 0 0 15px var(--primary-glow);
+            transition: 0.3s;
+        }
+        .btn-discord:hover { background: var(--primary); box-shadow: 0 0 25px var(--primary); }
+
+        /* الهيرو */
+        .hero {
+            padding: 9rem 6% 4rem; display: flex; flex-direction: column;
+            align-items: center; text-align: center; position: relative;
+        }
+        .tagline {
+            background: rgba(255, 26, 26, 0.1); color: var(--primary);
+            padding: 0.4rem 1.2rem; border-radius: 50px; font-size: 0.9rem;
+            font-weight: 800; margin-bottom: 1.5rem; border: 1px solid rgba(255, 26, 26, 0.4);
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900;
+            line-height: 1.1; margin-bottom: 1rem;
+        }
+        .hero h1 span { color: var(--primary); display: block; text-shadow: 0 0 40px var(--primary-glow); }
+        .hero p { font-size: 1.1rem; color: var(--text-gray); max-width: 600px; margin-bottom: 2.5rem; }
+        
+        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem; }
+        .btn-main {
+            background: var(--primary); color: #fff; padding: 1rem 2.5rem;
+            font-size: 1.1rem; font-weight: 900; text-decoration: none;
+            border-radius: 8px; transition: 0.3s; border: 2px solid var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow); cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-main:hover { background: transparent; color: var(--primary); transform: translateY(-3px); }
+        
+        .btn-outline {
+            background: transparent; color: #fff; padding: 1rem 2.5rem;
+            font-size: 1.1rem; font-weight: 800; text-decoration: none;
+            border-radius: 8px; border: 2px solid var(--border); transition: 0.3s; cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-outline:hover { border-color: #fff; transform: translateY(-3px); }
+
+        /* نافذة العرض */
+        .preview-window {
+            width: 100%; max-width: 900px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .preview-header {
+            background: #000; padding: 10px 15px; display: flex;
+            align-items: center; gap: 8px; border-bottom: 1px solid var(--border);
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
+        .preview-body {
+            height: 300px; background: #080808; display: flex; justify-content: center;
+            align-items: center;
+        }
+        .preview-text {
+            font-family: 'JetBrains Mono', monospace; color: var(--primary);
+            font-size: 1.2rem; text-align: left; direction: ltr;
+        }
+
+        /* الإحصائيات */
+        .stats {
+            display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+            padding: 3rem 6%; border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border); background: var(--surface);
+        }
+        .stat-item { text-align: center; }
+        .stat-item h3 { font-size: 2.5rem; font-weight: 900; color: var(--primary); font-family: 'JetBrains Mono', monospace; }
+        .stat-item p { color: var(--text-gray); font-weight: 700; }
+
+        /* الأسعار */
+        .pricing { padding: 5rem 6%; max-width: 1000px; margin: 0 auto; text-align: center; }
+        .pricing h2 { font-size: 2.2rem; font-weight: 900; margin-bottom: 2.5rem; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        
+        .price-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 20px; padding: 2.5rem 1.5rem; transition: 0.3s;
+            position: relative; text-align: start;
+        }
+        .price-card:hover { transform: translateY(-10px); }
+        
+        .price-card.free { border-top: 4px solid #fff; }
+        .price-card.vip {
+            border: 2px solid var(--gold); border-top: 4px solid var(--primary);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.1);
+            background: linear-gradient(180deg, rgba(255,26,26,0.05) 0%, var(--surface) 100%);
+        }
+        
+        .price-card h3 { font-size: 1.6rem; font-weight: 900; margin-bottom: 1rem; }
+        .price-card.vip h3 { color: var(--gold); }
+        
+        .price-val { font-size: 3rem; font-weight: 900; margin-bottom: 1.5rem; font-family: 'JetBrains Mono', monospace; }
+        .price-card.free .price-val { color: #fff; }
+        .price-card.vip .price-val { color: var(--primary); }
+        .price-val span { font-size: 1rem; color: var(--text-gray); font-weight: 400; font-family: 'Cairo', sans-serif; }
+        
+        .price-features { list-style: none; margin-bottom: 2rem; }
+        .price-features li { padding: 0.6rem 0; border-bottom: 1px solid #1a1a1a; color: #ccc; }
+        .price-features li::before { content: '✔'; color: var(--primary); margin-right: 10px; font-weight: bold; }
+        body.lang-ar .price-features li::before { margin-right: 0; margin-left: 10px; }
+        .price-card.vip .price-features li::before { color: var(--gold); }
+        
+        .btn-price {
+            display: block; width: 100%; padding: 1rem;
+            border-radius: 8px; font-weight: 900; font-size: 1rem;
+            text-decoration: none; border: none; cursor: pointer; transition: 0.3s;
+            font-family: inherit;
+        }
+        .btn-price.free-btn { background: #fff; color: #000; }
+        .btn-price.free-btn:hover { background: #ccc; }
+        .btn-price.vip-btn { background: var(--primary); color: #fff; box-shadow: 0 0 20px var(--primary-glow); }
+        .btn-price.vip-btn:hover { background: #ff0000; transform: scale(1.02); }
+
+        /* الميزات */
+        .features { padding: 5rem 6%; max-width: 1100px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 3rem; }
+        .section-header h2 { font-size: 2.2rem; font-weight: 900; margin-bottom: 1rem; }
+        .section-header p { color: var(--text-gray); font-size: 1.1rem; }
+        
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .feature-item {
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 2rem; border-radius: 16px; transition: 0.3s; text-align: start;
+        }
+        .feature-item:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .feature-item .icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+        .feature-item h3 { font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800; }
+        .feature-item p { color: var(--text-gray); font-size: 0.95rem; }
+
+        /* التحديثات */
+        .changelog { padding: 5rem 6%; background: var(--surface); border-top: 1px solid var(--border); }
+        .changelog-box { max-width: 800px; margin: 0 auto; }
+        .log-item { display: flex; gap: 2rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); text-align: start; }
+        .log-item:last-child { border-bottom: none; }
+        .log-date { font-family: 'JetBrains Mono', monospace; color: var(--primary); font-weight: 700; min-width: 100px; }
+        .log-content h4 { font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800; }
+        .log-content p { color: var(--text-gray); font-size: 0.95rem; }
+
+        /* الأسئلة */
+        .faq { padding: 5rem 6%; max-width: 800px; margin: 0 auto; }
+        .faq-item {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; margin-bottom: 1rem; padding: 1.5rem; text-align: start;
+        }
+        .faq-item h4 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; color: #fff; }
+        .faq-item p { color: var(--text-gray); font-size: 0.95rem; }
+
+        /* التذييل */
+        footer {
+            padding: 2rem 6%; border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            background: #000; flex-wrap: wrap; gap: 1.5rem;
+        }
+        footer .made-by { color: var(--primary); font-weight: 800; margin-top: 0.5rem; font-size: 0.9rem; }
+        .footer-links { display: flex; gap: 1.5rem; }
+        .footer-links a { color: var(--text-gray); text-decoration: none; font-weight: 700; transition: 0.2s; font-size: 0.9rem; }
+        .footer-links a:hover { color: #fff; }
+
+        /* النوافذ */
+        .my-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+            z-index: 10000; justify-content: center; align-items: center;
+            padding: 1rem;
+        }
+        .my-modal-box {
+            background: var(--surface); border: 2px solid var(--primary); border-radius: 16px;
+            padding: 2.5rem 1.5rem; max-width: 500px; width: 100%; text-align: center;
+            box-shadow: 0 0 50px rgba(255,26,26,0.2);
+        }
+        .my-modal-box h2 { color: var(--primary); margin-bottom: 1rem; font-size: 1.8rem; }
+        .my-modal-box p { color: var(--text-gray); margin-bottom: 1.5rem; line-height: 1.8; font-size: 1rem; }
+        .my-modal-btn {
+            background: var(--primary); color: #fff; border: none;
+            padding: 1rem 2rem; border-radius: 8px; cursor: pointer;
+            font-weight: 800; font-size: 1rem; transition: 0.2s; font-family: inherit;
+            text-decoration: none; display: inline-block; width: 100%;
+        }
+        .my-modal-btn:hover { background: #ff0000; transform: scale(1.02); }
+
+        .claim-instructions {
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px dashed var(--gold);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            text-align: start;
+        }
+        .claim-instructions p { color: #ddd; margin-bottom: 0.8rem; font-size: 0.95rem; }
+        .claim-instructions strong { color: var(--gold); }
+        
+        .btn-discord-claim {
+            background: var(--discord); color: #fff;
+            padding: 0.8rem 1.5rem; border-radius: 8px;
+            text-decoration: none; font-weight: bold;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s; width: 100%; margin-top: 1rem;
+        }
+        .btn-discord-claim:hover { background: #4752c4; }
+
+        @media (max-width: 900px) {
+            nav { padding: 1rem; flex-direction: column; gap: 1rem; }
+            .nav-right { flex-direction: column; gap: 1rem; width: 100%; }
+            .nav-links { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+            .btn-discord { display: none; }
+            .hero { padding-top: 12rem; }
+            .stats { gap: 1.5rem; }
+            .log-item { flex-direction: column; gap: 0.5rem; }
+            footer { flex-direction: column; text-align: center; }
+            .footer-links { justify-content: center; }
+        }
+    </style>
+</head>
+<body class="lang-ar">
+
+    <nav>
+        <div class="logo">NITRO<span>.</span></div>
+        <div class="nav-right">
+            <div class="nav-links">
+                <a href="#features" data-i18n="nav_features">الميزات</a>
+                <a href="#pricing" data-i18n="nav_pricing">الأسعار</a>
+                <a href="#changelog" data-i18n="nav_updates">التحديثات</a>
+                <a href="#faq" data-i18n="nav_faq">الأسئلة</a>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <!-- زر تبديل اللغة -->
+                <button class="btn-lang" id="langToggle" onclick="toggleLanguage()">ENG 🌐</button>
+                <a href="https://discord.gg/rZD7edBA5H" target="_blank" class="btn-discord" data-i18n="btn_join">انضم للديسكورد</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="tagline" data-i18n="tagline">🔥 صنع بيدي في المغرب - نسخة مجانية و VIP</div>
+        <h1 data-i18n="hero_title_1">عميل ماين كرافت<br><span data-i18n="hero_title_2">اللي كنت كاتقلب عليه</span></h1>
+        <p data-i18n="hero_desc">Nitro Client هو مشروع شخصي بدأته حيت كنت عييت من التعقيد ديال العميلات الأخرى. خفيف، سريع، وفيه كل ما تحتاجه باش تلعب بسلاسة.</p>
+        
+        <div class="hero-buttons">
+            <button class="btn-main trigger-maintenance" data-i18n="btn_free_download">تحميل مجاني</button>
+            <a href="#pricing" class="btn-outline" data-i18n="btn_view_vip">شوف نسخة VIP</a>
+        </div>
+
+        <div class="preview-window">
+            <div class="preview-header">
+                <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            </div>
+            <div class="preview-body">
+                <div class="preview-text">
+                    > Loading Nitro Client...<br>
+                    > FPS: 240+<br>
+                    > Ping: 15ms<br>
+                    > Ready to play.
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="stats">
+        <div class="stat-item"><h3>15k+</h3><p data-i18n="stat_dl">تحميل</p></div>
+        <div class="stat-item"><h3>4.9</h3><p data-i18n="stat_rate">تقييم</p></div>
+        <div class="stat-item"><h3>1.21.11</h3><p data-i18n="stat_version">آخر إصدار</p></div>
+        <div class="stat-item"><h3>0$</h3><p data-i18n="stat_price">السعر (Free)</p></div>
+    </section>
+
+    <section id="pricing" class="pricing">
+        <h2 data-i18n="pricing_title">اختر <span style="color:var(--primary)">النسخة</span> ديالك</h2>
+        <div class="pricing-grid">
+            
+            <div class="price-card free">
+                <h3 data-i18n="pricing_free_title">Free Version</h3>
+                <div class="price-val">$0.00 <span data-i18n="pricing_free_dur">/ للأبد</span></div>
+                <ul class="price-features">
+                    <li data-i18n="f_boost">أداء محسن (FPS Boost)</li>
+                    <li data-i18n="f_mods">مودات أساسية (Keystrokes)</li>
+                    <li data-i18n="f_support">دعم عبر الديسكورد</li>
+                    <li data-i18n="f_updates">تحديثات دورية</li>
+                </ul>
+                <button class="btn-price free-btn trigger-maintenance" data-i18n="btn_free_download">تحميل مجاني</button>
+            </div>
+
+            <div class="price-card vip">
+                <h3 data-i18n="pricing_vip_title">VIP Version 👑</h3>
+                <div class="price-val">$4.99 <span data-i18n="pricing_vip_dur">/ مرة واحدة</span></div>
+                <ul class="price-features">
+                    <li data-i18n="f_all_free">كل ميزات النسخة المجانية</li>
+                    <li data-i18n="f_unlocked">فتح حد الـ FPS (Unlocked FPS)</li>
+                    <li data-i18n="f_exclusive">مودات حصرية (Skyblock, ToggleSprint)</li>
+                    <li data-i18n="f_priority">دعم ذو أولوية (Priority Support)</li>
+                    <li data-i18n="f_badge">شعار VIP خاص فالديسكورد</li>
+                </ul>
+                <button class="btn-price vip-btn trigger-vip" data-i18n="btn_buy_vip">شراء VIP الآن</button>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="section-header">
+            <h2 data-i18n="features_title">علاش تختار <span style="color:var(--primary)">Nitro</span>؟</h2>
+            <p data-i18n="features_sub">ماشي غير كلام، هادو حوايج كاينين بجد.</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-item"><span class="icon">⚡</span><h3 data-i18n="feat1_title">سرعة صاروخية</h3><p data-i18n="feat1_desc">محسن باش يعطيك أقصى FPS ممكن. جربتو على pc قديم وداوز 200 فريم.</p></div>
+            <div class="feature-item"><span class="icon">🎯</span><h3 data-i18n="feat2_title">مودات مدمجة</h3><p data-i18n="feat2_desc">Skyblock, FPS Boost, Keystrokes... كلشي واجد.</p></div>
+            <div class="feature-item"><span class="icon">🛡️</span><h3 data-i18n="feat3_title">آمن 100%</h3><p data-i18n="feat3_desc">حيت أنا اللي برمجتو، وكنستعملو بنفسي. ما كاينش فيروسات.</p></div>
+            <div class="feature-item"><span class="icon">🌍</span><h3 data-i18n="feat4_title">مجتمع مغربي</h3><p data-i18n="feat4_desc">عندنا سيرفر ديسكورد كامل، تقدر تطرح مشاكلك وتقترح ميزات.</p></div>
+            <div class="feature-item"><span class="icon">🔧</span><h3 data-i18n="feat5_title">تحديثات مستمرة</h3><p data-i18n="feat5_desc">كل أسبوعين تقريباً كنديرو تحديث باش نصلحو المشاكل.</p></div>
+            <div class="feature-item"><span class="icon">💬</span><h3 data-i18n="feat6_title">دعم شخصي</h3><p data-i18n="feat6_desc">أنا شخصياً كنجاوب فالديسكورد. ماشي روبوت.</p></div>
+        </div>
+    </section>
+
+    <section id="changelog" class="changelog">
+        <div class="changelog-box">
+            <div class="section-header">
+                <h2 data-i18n="updates_title">آخر التحديثات</h2>
+                <p data-i18n="updates_sub">كلشي جديد كنديرو هنا.</p>
+            </div>
+            <div class="log-item">
+                <div class="log-date">2026-12-11</div>
+                <div class="log-content"><h4 data-i18n="log1_title">إصدار 1.3.0 (VIP)</h4><p data-i18n="log1_desc">أطلقنا نسخة VIP بـ 4.99$. زدنا مودات حصرية وتحسينات فالأداء. صلحنا مشكل الكراش فسيرفرات 1.21.11.</p></div>
+            </div>
+            <div class="log-item">
+                <div class="log-date">2026-12-01</div>
+                <div class="log-content"><h4 data-i18n="log2_title">إصدار 1.2.5</h4><p data-i18n="log2_desc">أضفنا دعم كامل لماين كرافت 1.21.11. تحسين الأداء بنسبة 15%.</p></div>
+            </div>
+            <div class="log-item">
+                <div class="log-date">2026-11-15</div>
+                <div class="log-content"><h4 data-i18n="log3_title">إصدار 1.2.0</h4><p data-i18n="log3_desc">واجهة جديدة كاملة بالعربية. دعم السكنات (Skins) المخصصة.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="faq">
+        <div class="section-header">
+            <h2 data-i18n="faq_title">أسئلة <span style="color:var(--primary)">شائعة</span></h2>
+        </div>
+        <div class="faq-item">
+            <h4 data-i18n="faq1_q">واش العميل مجاني بصح؟</h4>
+            <p data-i18n="faq1_a">أه، النسخة الأساسية مجانية 100% للأبد. ولكن إلا بغيتي ميزات إضافية، عندك نسخة VIP بـ 4.99$ (دفعة واحدة).</p>
+        </div>
+        <div class="faq-item">
+            <h4 data-i18n="faq2_q">كيفاش نثبت العميل؟</h4>
+            <p data-i18n="faq2_a">ملي تحمل الملف، فك الضغط عليه (Unzip)، وحط الملف داخل مجلد `.minecraft` فجهازك. من بعد حل اللعبة واختار Nitro Client من الـ Launcher.</p>
+        </div>
+        <div class="faq-item">
+            <h4 data-i18n="faq3_q">واش كيدعم إصدار 1.21.11؟</h4>
+            <p data-i18n="faq3_a">أه، آخر تحديث ديالنا كيدعم إصدار 1.21.11 بالكامل، مع تحسينات كبيرة فالأداء.</p>
+        </div>
+        <div class="faq-item">
+            <h4 data-i18n="faq4_q">كيفاش نتواصل مع الدعم؟</h4>
+            <p data-i18n="faq4_a">تقدر تدخل لسيرفر الديسكورد ديالنا (الرابط فوق)، وتطرح مشكلتك فقسم الدعم. أنا شخصياً كنجاوب.</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-left">
+            <div class="logo">NITRO<span>.</span></div>
+            <p data-i18n="footer_rights">&copy; 2026 جميع الحقوق محفوظة.</p>
+            <p class="made-by" data-i18n="footer_made">صنع بيدي في المغرب 🇲🇦</p>
+        </div>
+        <div class="footer-links">
+            <a href="https://discord.gg/rZD7edBA5H" target="_blank" data-i18n="footer_discord">ديسكورد</a>
+            <a href="https://www.youtube.com/@NitroClientS" target="_blank" data-i18n="footer_youtube">يوتيوب</a>
+        </div>
+    </footer>
+
+    <!-- نافذة الصيانة -->
+    <div id="maintenanceModal" class="my-modal">
+        <div class="my-modal-box">
+            <h2 data-i18n="modal_main_title">🚧 العميل تحت الصيانة</h2>
+            <p data-i18n="modal_main_desc">النسخة المجانية تحت الصيانة حالياً لتحديثها. يرجى التواصل مع المطورين عبر سيرفر الديسكورد للمزيد من المعلومات.</p>
+            <button class="my-modal-btn close-modal" data-i18n="modal_main_btn">حسناً، فهمت</button>
+        </div>
+    </div>
+
+    <!-- نافذة VIP -->
+    <div id="vipModal" class="my-modal">
+        <div class="my-modal-box" style="border-color: var(--gold);">
+            <h2 style="color: var(--gold);" data-i18n="modal_vip_title">👑 شراء نسخة VIP</h2>
+            <p data-i18n="modal_vip_desc">أنت على وشك شراء نسخة VIP بـ <strong>4.99$</strong>.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                
+                <div>
+                    <p style="margin-bottom: 0.5rem; color: #fff; font-weight: bold; text-align: start;" data-i18n="modal_step1">الخطوة 1: ادفع</p>
+                    <a href="https://www.paypal.me/nitroclientS/4.99USD" target="_blank" class="my-modal-btn" style="background: var(--gold); color: #000;" data-i18n="modal_pay_btn">ادفع عبر PayPal</a>
+                </div>
+
+                <div class="claim-instructions">
+                    <p style="margin-bottom: 0.5rem; color: #fff; font-weight: bold;" data-i18n="modal_step2">الخطوة 2: استلام الملف (مهم جداً)</p>
+                    <p data-i18n="modal_vip_instr">بعد إتمام الدفع، يرجى التواصل معي عبر سيرفر الديسكورد وإرسال رقم العملية (Transaction ID) أو الإيميل الذي استخدمته في PayPal.</p>
+                    <p data-i18n="modal_vip_instr2">سأقوم بالتحقق وإرسال ملف .jar لك في أقرب وقت ممكن.</p>
+                    
+                    <a href="https://discord.gg/rZD7edBA5H" target="_blank" class="btn-discord-claim" data-i18n="modal_discord_btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077
